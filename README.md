@@ -33,6 +33,9 @@ chaque franc.
   - les **événements** particuliers (jours fériés / célébrations) ;
   - la **distance**, le **trafic**, la **demande**, la **consommation** et le
     **prix du carburant**, la **vitesse moyenne**.
+- **Contexte automatique** : bouton qui pré-remplit l'heure, le jour, la
+  **météo temps réel** (Open-Meteo, sans clé) et le **jour férié RDC**, sans
+  saisie manuelle (repli gracieux si l'API météo est injoignable).
 - Suivi **GPS en temps réel** (ESP32 + module NEO-6M) avec calcul de distance
   cumulée (formule de Haversine) et affichage sur une carte Leaflet de Kinshasa.
 - **Dashboard administrateur** : KPIs (trajets, revenus, précision du modèle),
@@ -128,6 +131,7 @@ L'application est disponible sur <http://127.0.0.1:5000> :
 | Méthode | Route         | Description                                        |
 |---------|---------------|----------------------------------------------------|
 | GET     | `/health`     | État de l'API                                      |
+| GET     | `/context`    | Contexte automatique (heure, jour, météo temps réel, jour férié) |
 | POST    | `/predict`    | Prédit un tarif (retourne la ventilation HT/TVA/TTC) |
 | GET     | `/history`    | 50 dernières prédictions                           |
 | GET     | `/stats`      | KPIs globaux                                        |

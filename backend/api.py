@@ -1,11 +1,20 @@
 import json
+from datetime import datetime
 from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
+
+try:
+    from zoneinfo import ZoneInfo
+    KINSHASA_TZ = ZoneInfo("Africa/Kinshasa")
+except Exception:  # noqa: BLE001 — fuseau indisponible : on retombe sur l'heure locale
+    KINSHASA_TZ = None
 
 from flask import Blueprint, jsonify, request
 
 from database import get_connection, get_last_gps, save_gps, save_prediction
 from predict import predict_tarif
+from weather import get_current_weather, KINSHASA_LAT, KINSHASA_LON
+from holidays import get_evenement, holiday_name
 
 
 api = Blueprint("api", __name__)
@@ -57,6 +66,53 @@ def health():
     return jsonify({
         "status": "ok",
         "message": "API Ride Rate opérationnelle",
+    })
+
+
+@api.route("/context", methods=["GET"])
+def context():
+    """
+    Contexte automatique d'une course : heure et jour locaux (Kinshasa),
+    météo temps réel et jour férié. Sert à pré-remplir le formulaire de
+    prédiction sans saisie manuelle.
+
+    Paramètres optionnels : ?lat=..&lon=.. (par défaut, centre de Kinshasa,
+    ou la dernière position GPS connue si disponible).
+    """
+    now = datetime.now(KINSHASA_TZ) if KINSHASA_TZ else datetime.now()
+
+    # Localisation : paramètres > dernier GPS > défaut Kinshasa.
+    try:
+        lat = float(request.args.get("lat"))
+        lon = float(request.args.get("lon"))
+    except (TypeError, ValueError):
+        lat = lon = None
+
+    if lat is None or lon is None:
+        last_gps = get_last_gps()
+        if last_gps and last_gps["latitude"] and last_gps["longitude"]:
+            lat = float(last_gps["latitude"])
+            lon = float(last_gps["longitude"])
+        else:
+            lat, lon = KINSHASA_LAT, KINSHASA_LON
+
+    meteo_info = get_current_weather(lat, lon)
+    date_du_jour = now.date()
+
+    return jsonify({
+        "heure": now.hour,
+        # isoweekday : lundi=1 ... dimanche=7 (aligné avec le modèle).
+        "jour_semaine": now.isoweekday(),
+        "meteo": meteo_info["meteo"],
+        "evenement": get_evenement(date_du_jour),
+        "details": {
+            "date": date_du_jour.isoformat(),
+            "meteo_source": meteo_info["source"],
+            "temperature": meteo_info["temperature"],
+            "jour_ferie": holiday_name(date_du_jour),
+            "latitude": lat,
+            "longitude": lon,
+        },
     })
 
 

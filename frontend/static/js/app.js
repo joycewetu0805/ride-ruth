@@ -124,6 +124,39 @@ function readNumber(id, fallback) {
     return Number.isNaN(value) ? fallback : value;
 }
 
+function setFieldValue(id, value) {
+    const el = document.getElementById(id);
+    if (el != null && value != null) el.value = value;
+}
+
+async function loadContext() {
+    const info = document.getElementById("contexteInfo");
+    if (info) info.textContent = "Chargement du contexte…";
+
+    try {
+        const response = await fetch(API_URL + "/context");
+        const ctx = await response.json();
+
+        setFieldValue("heure", ctx.heure);
+        setFieldValue("jour", ctx.jour_semaine);
+        setFieldValue("meteo", ctx.meteo);
+        setFieldValue("evenement", ctx.evenement);
+
+        if (info) {
+            const d = ctx.details || {};
+            const ferie = d.jour_ferie ? ` — jour férié : ${d.jour_ferie}` : "";
+            const meteoSrc = d.meteo_source === "open-meteo"
+                ? `météo temps réel (${d.temperature}°C)`
+                : "météo indisponible (valeur par défaut)";
+            info.textContent =
+                `Contexte du ${d.date} : ${ctx.heure}h, ${meteoSrc}${ferie}.`;
+        }
+    } catch (error) {
+        console.error(error);
+        if (info) info.textContent = "Impossible de récupérer le contexte.";
+    }
+}
+
 async function predictTarif() {
     const resultEl = document.getElementById("resultat");
 

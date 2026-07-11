@@ -41,6 +41,18 @@ def test_pages_sont_servies(client):
         assert client.get(route).status_code == 200
 
 
+def test_context_renvoie_le_contexte(client):
+    resp = client.get("/context")
+    assert resp.status_code == 200
+
+    data = resp.get_json()
+    assert 0 <= data["heure"] <= 23
+    assert 1 <= data["jour_semaine"] <= 7
+    assert data["meteo"] in ("normal", "chaud", "pluie")
+    assert data["evenement"] in (0, 1)
+    assert "details" in data
+
+
 def test_predict_sans_donnees_renvoie_400(client):
     assert client.post("/predict", json={}).status_code == 400
 

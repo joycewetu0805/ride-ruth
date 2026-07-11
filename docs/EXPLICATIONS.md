@@ -111,8 +111,23 @@ tarification dépend enfin réellement de l'heure, de la météo et des événem
 - `requirements.txt` et `README.md` réécrits en UTF-8, README complet.
 - Suppression de la fuite de mot de passe, des fichiers morts, des chemins fragiles.
 - Ajout de `.env.example`, `Procfile` (gunicorn), `database/schema.sql`.
-- **Suite de tests `pytest`** (17 tests) + **CI GitHub Actions** avec service
-  PostgreSQL.
+- **Suite de tests `pytest`** + **CI GitHub Actions** avec service PostgreSQL.
+
+### Phase 4 — Contexte automatique (météo + jours fériés)
+Pour supprimer les saisies manuelles et rendre le système « vivant » :
+
+- **`weather.py`** interroge **Open-Meteo** (gratuit, sans clé) pour la météo
+  actuelle à Kinshasa et la convertit en `normal` / `chaud` / `pluie`. En cas
+  d'API injoignable, repli gracieux sur `normal` (jamais de blocage).
+- **`holidays.py`** connaît les **jours fériés à date fixe de la RDC** et
+  détermine automatiquement `evenement` (1 un jour férié, 0 sinon).
+- Nouvel endpoint **`GET /context`** : renvoie l'heure et le jour locaux
+  (fuseau Africa/Kinshasa), la météo temps réel et le jour férié. La page de
+  prédiction propose un bouton **« Remplir le contexte automatiquement »**.
+
+> Remarque : la logique de conversion météo et le calendrier des fériés sont
+> couverts par des tests ; l'appel HTTP est simulé pour ne dépendre d'aucun
+> réseau pendant les tests.
 
 ---
 
@@ -202,12 +217,14 @@ Deux tables (créées automatiquement au démarrage, documentées dans
 
 ## 8. Tests & intégration continue
 
-- **`backend/tests/`** : 17 tests `pytest`
+- **`backend/tests/`** : suite `pytest`
   - `test_pricing.py` — règles métier (pointe > creux, pluie/événement,
     week-end, TVA 16 %, composition des coefficients).
   - `test_predict.py` — chaîne modèle + tarification.
-  - `test_api.py` — routes Flask, validation, et intégration `/predict` (si une
-    base est disponible).
+  - `test_weather.py` — conversion météo + repli (appel HTTP simulé).
+  - `test_holidays.py` — calendrier des jours fériés RDC.
+  - `test_api.py` — routes Flask, validation, `/context`, et intégration
+    `/predict` (si une base est disponible).
 - **`.github/workflows/ci.yml`** : à chaque push / pull request, la CI installe
   les dépendances, compile le backend, **régénère le dataset et réentraîne le
   modèle** (validation du pipeline), puis lance les tests sur un PostgreSQL
@@ -223,6 +240,8 @@ Deux tables (créées automatiquement au démarrage, documentées dans
 | `backend/api.py`            | Endpoints REST                                    |
 | `backend/predict.py`        | Modèle (base HT) + appel aux règles               |
 | `backend/pricing.py`        | Coefficients dynamiques + TVA (règles métier)     |
+| `backend/weather.py`        | Météo temps réel (Open-Meteo) → normal/chaud/pluie |
+| `backend/holidays.py`       | Jours fériés RDC → `evenement` automatique        |
 | `backend/database.py`       | Connexion + schéma PostgreSQL                     |
 | `backend/generate_dataset.py` | Génération du jeu de données                    |
 | `backend/train_model.py`    | Entraînement + métriques                          |
