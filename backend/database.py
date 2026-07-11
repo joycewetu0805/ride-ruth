@@ -1,20 +1,18 @@
 import os
-import psycopg2 
-import psycopg2.extras 
+
+import psycopg2
+import psycopg2.extras
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 
 load_dotenv()
-print("DB_HOST =", os.getenv("DB_HOST"))
-print("DB_NAME =", os.getenv("DB_NAME"))
-print("DB_USER =", os.getenv("DB_USER"))
-print("DB_PASSWORD =", os.getenv("DB_PASSWORD"))
+
 
 def get_connection():
     """
     Ouvre une connexion PostgreSQL.
     En local, les variables sont lues depuis le fichier .env.
-    Pendant le déploiement, elles seront définies sur la plateforme.
+    En production, elles sont définies sur la plateforme (ou via DATABASE_URL).
     """
     database_url = os.getenv("DATABASE_URL")
 
@@ -26,13 +24,12 @@ def get_connection():
         port=os.getenv("DB_PORT", "5432"),
         database=os.getenv("DB_NAME", "transport_db"),
         user=os.getenv("DB_USER", "postgres"),
-        password=os.getenv("DB_PASSWORD")
+        password=os.getenv("DB_PASSWORD"),
     )
 
 
 def initialize_database():
     conn = get_connection()
-    # On applique le RealDictCursor ici
     cursor = conn.cursor(cursor_factory=RealDictCursor)
 
     cursor.execute("""
@@ -48,10 +45,21 @@ def initialize_database():
             vitesse_moyenne DOUBLE PRECISION,
             meteo VARCHAR(30) NOT NULL,
             evenement INTEGER DEFAULT 0,
+            tarif_base_ht DOUBLE PRECISION,
+            tarif_ht DOUBLE PRECISION,
+            tva DOUBLE PRECISION,
             tarif DOUBLE PRECISION NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    # Migration douce : ajoute les colonnes de ventilation si la table
+    # existait déjà avec l'ancien schéma.
+    for column in ("tarif_base_ht", "tarif_ht", "tva"):
+        cursor.execute(
+            "ALTER TABLE predictions "
+            f"ADD COLUMN IF NOT EXISTS {column} DOUBLE PRECISION"
+        )
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS gps_positions (
@@ -86,9 +94,12 @@ def save_prediction(data):
             vitesse_moyenne,
             meteo,
             evenement,
+            tarif_base_ht,
+            tarif_ht,
+            tva,
             tarif
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING id
     """, (
         data["heure"],
@@ -101,11 +112,14 @@ def save_prediction(data):
         data["vitesse_moyenne"],
         data["meteo"],
         data["evenement"],
+        data["tarif_base_ht"],
+        data["tarif_ht"],
+        data["tva"],
         data["tarif"],
     ))
 
-    # Note : RealDictCursor retourne un dictionnaire, ex: {'id': 1}
-    prediction_id = cursor.fetchone()['id']
+    # RealDictCursor retourne un dictionnaire, ex: {'id': 1}
+    prediction_id = cursor.fetchone()["id"]
 
     conn.commit()
     cursor.close()
@@ -119,7 +133,7 @@ def save_gps(
     longitude,
     speed,
     distance_segment=0,
-    distance_totale=0
+    distance_totale=0,
 ):
     conn = get_connection()
     cursor = conn.cursor(cursor_factory=RealDictCursor)
@@ -142,8 +156,7 @@ def save_gps(
         distance_totale,
     ))
 
-    # On récupère l'ID via la clé du dictionnaire
-    gps_id = cursor.fetchone()['id']
+    gps_id = cursor.fetchone()["id"]
 
     conn.commit()
     cursor.close()
@@ -173,6 +186,5 @@ def get_last_gps():
 
     cursor.close()
     conn.close()
-
 
     return row

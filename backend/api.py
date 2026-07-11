@@ -1,5 +1,6 @@
-from datetime import datetime
+import json
 from math import asin, cos, radians, sin, sqrt
+from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
@@ -8,6 +9,17 @@ from predict import predict_tarif
 
 
 api = Blueprint("api", __name__)
+
+METRICS_PATH = Path(__file__).resolve().parent / "models" / "metrics.json"
+
+
+def get_model_precision():
+    """Précision du modèle (R² en %) issue de l'entraînement, si disponible."""
+    try:
+        metrics = json.loads(METRICS_PATH.read_text())
+        return metrics.get("precision", 0)
+    except (OSError, ValueError):
+        return 0
 
 
 def haversine_distance(lat1, lon1, lat2, lon2):
@@ -84,8 +96,8 @@ def predict():
     try:
         heure = int(data["heure"])
         jour_semaine = int(data["jour_semaine"])
-        trafic = float(data["trafic"])
-        demande = float(data["demande"])
+        trafic = int(data["trafic"])
+        demande = int(data["demande"])
         distance = float(data["distance"])
         carburant = float(data["carburant"])
         prix_carburant = float(data["prix_carburant"])
@@ -101,10 +113,22 @@ def predict():
                 "Le jour de la semaine doit être compris entre 1 et 7."
             )
 
+        if not 1 <= trafic <= 10:
+            raise ValueError("Le trafic doit être compris entre 1 et 10.")
+
+        if not 1 <= demande <= 10:
+            raise ValueError("La demande doit être comprise entre 1 et 10.")
+
         if distance < 0:
             raise ValueError("La distance ne peut pas être négative.")
 
-        tarif = predict_tarif(
+        if carburant < 0 or prix_carburant < 0 or vitesse_moyenne < 0:
+            raise ValueError("Les valeurs numériques ne peuvent pas être négatives.")
+
+        if evenement not in (0, 1):
+            raise ValueError("L'événement doit valoir 0 ou 1.")
+
+        detail = predict_tarif(
             heure=heure,
             jour_semaine=jour_semaine,
             trafic=trafic,
@@ -128,13 +152,17 @@ def predict():
             "vitesse_moyenne": vitesse_moyenne,
             "meteo": meteo,
             "evenement": evenement,
-            "tarif": tarif,
+            "tarif_base_ht": detail["tarif_base_ht"],
+            "tarif_ht": detail["tarif_ht"],
+            "tva": detail["tva"],
+            "tarif": detail["tarif_ttc"],
         })
 
         return jsonify({
             "message": "Tarif prédit avec succès.",
             "prediction_id": prediction_id,
-            "tarif": round(tarif, 2),
+            "tarif": detail["tarif_ttc"],
+            "detail": detail,
             "devise": "FC",
         }), 201
 
@@ -259,9 +287,9 @@ def gps():
         distance_totale = 0.0
 
         if last_gps:
-            last_latitude = float(last_gps[0])
-            last_longitude = float(last_gps[1])
-            previous_total = float(last_gps[5] or 0)
+            last_latitude = float(last_gps["latitude"])
+            last_longitude = float(last_gps["longitude"])
+            previous_total = float(last_gps["distance_totale"] or 0)
 
             distance_segment = haversine_distance(
                 last_latitude,
@@ -367,7 +395,7 @@ def stats():
             "revenu_journalier": round(float(row[1]), 2),
             "revenu_mensuel": round(float(row[2]), 2),
             "devise": "FC",
-            "precision_modele": 97,
+            "precision_modele": get_model_precision(),
         })
 
     except Exception as error:
@@ -455,7 +483,7 @@ def dashboard():
                     float(stats_data[2]),
                     2
                 ),
-                "precision_modele": 97,
+                "precision_modele": get_model_precision(),
                 "devise": "FC",
             },
             "dernier_gps": {

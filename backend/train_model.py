@@ -1,123 +1,90 @@
-import pandas as pd
+"""
+Entraînement du modèle de tarif de base HT (Random Forest).
+
+Le modèle ne prédit QUE le tarif de base hors taxe à partir des
+caractéristiques de la course. La tarification dynamique (heure de pointe,
+météo, événement) et la TVA sont gérées par `pricing.py`.
+"""
+
+import json
+from pathlib import Path
 
 import joblib
-
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
-
 from sklearn.model_selection import train_test_split
-
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
-    r2_score
+    r2_score,
 )
 
-# Chargement du dataset
 
-data = pd.read_csv(
-    "dataset/transport.csv"
-)
+BASE_DIR = Path(__file__).resolve().parent
+DATASET_PATH = BASE_DIR / "dataset" / "transport.csv"
+MODEL_PATH = BASE_DIR / "models" / "random_forest_model.pkl"
+METRICS_PATH = BASE_DIR / "models" / "metrics.json"
 
-# Encodage météo
-
-data["meteo"] = data["meteo"].map({
-    "normal":0,
-    "chaud":1,
-    "pluie":2
-})
-
-# Variables d'entrée
-
-X = data[[
-    "heure",
-    "jour_semaine",
-    "trafic",
-    "demande",
+# Caractéristiques utilisées par le modèle (ordre = ordre attendu à la prédiction).
+FEATURES = [
     "distance",
     "carburant",
     "prix_carburant",
+    "trafic",
+    "demande",
     "vitesse_moyenne",
-    "meteo",
-    "evenement"
-]]
+]
+TARGET = "tarif_base_ht"
 
-# Variable cible
 
-y = data["tarif"]
+def main():
+    data = pd.read_csv(DATASET_PATH)
 
-# Découpage
+    X = data[FEATURES]
+    y = data[TARGET]
 
-X_train, X_test, y_train, y_test = train_test_split(
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=0.2,
+        random_state=42,
+    )
 
-    X,
-    y,
+    model = RandomForestRegressor(
+        n_estimators=300,
+        max_depth=14,
+        random_state=42,
+        n_jobs=-1,
+    )
 
-    test_size=0.2,
+    model.fit(X_train, y_train)
 
-    random_state=42
+    predictions = model.predict(X_test)
 
-)
+    mae = mean_absolute_error(y_test, predictions)
+    rmse = mean_squared_error(y_test, predictions) ** 0.5
+    r2 = r2_score(y_test, predictions)
 
-# Création du modèle
+    print("\n====== RESULTATS (tarif de base HT) ======\n")
+    print("MAE  :", round(mae, 2), "FC")
+    print("RMSE :", round(rmse, 2), "FC")
+    print("R2   :", round(r2, 4))
 
-model = RandomForestRegressor(
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, MODEL_PATH)
 
-    n_estimators=300,
+    # Précision affichée dans le dashboard = R² réel (borné à [0, 100]).
+    metrics = {
+        "mae": round(float(mae), 2),
+        "rmse": round(float(rmse), 2),
+        "r2": round(float(r2), 4),
+        "precision": max(0, min(100, round(float(r2) * 100))),
+    }
+    METRICS_PATH.write_text(json.dumps(metrics, indent=2))
 
-    max_depth=12,
+    print("\nModele sauvegarde ->", MODEL_PATH)
+    print("Metriques sauvegardees ->", METRICS_PATH)
 
-    random_state=42
 
-)
-
-# Entraînement
-
-model.fit(
-    X_train,
-    y_train
-)
-
-# Prédictions
-
-predictions = model.predict(
-    X_test
-)
-
-# Évaluation
-
-mae = mean_absolute_error(
-    y_test,
-    predictions
-)
-
-rmse = mean_squared_error(
-    y_test,
-    predictions
-) ** 0.5
-
-r2 = r2_score(
-    y_test,
-    predictions
-)
-
-print("\n====== RESULTATS ======\n")
-
-print("MAE :", round(mae,2))
-
-print("RMSE :", round(rmse,2))
-
-print("R² :", round(r2,4))
-
-# Sauvegarde
-
-joblib.dump(
-
-    model,
-
-    "models/random_forest_model.pkl"
-
-)
-
-print(
-    "\nModele sauvegarde avec succes"
-)
+if __name__ == "__main__":
+    main()
