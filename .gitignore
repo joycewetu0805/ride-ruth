@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Environnements virtuels
+.venv/
+venv/
+
+# Variables d'environnement (secrets)
+.env
+backend/.env
+
+# Divers
+.DS_Store
