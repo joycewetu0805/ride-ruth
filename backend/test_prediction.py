@@ -1,31 +1,26 @@
+"""
+Petit test manuel de la chaîne de prédiction (modèle + tarification dynamique).
+Lancer depuis le dossier backend/ :  python test_prediction.py
+"""
+
 from predict import predict_tarif
 
-tarif = predict_tarif(
 
-    heure=8,
-
+detail = predict_tarif(
+    heure=17,           # pointe du soir
     jour_semaine=1,
-
-    trafic=5,
-
-    demande=5,
-
-    distance=6,
-
-    carburant=5,
-
-    prix_carburant=2800,
-
-    vitesse_moyenne=35,
-
-    meteo="normal",
-
-    evenement=0
-
+    trafic=6,
+    demande=6,
+    distance=8,
+    carburant=1.0,
+    prix_carburant=3000,
+    vitesse_moyenne=25,
+    meteo="pluie",      # forte hausse à Kinshasa
+    evenement=0,
 )
 
-print(
-    "Tarif prédit :",
-    round(tarif,2),
-    "FC"
-)
+print("Tarif de base HT :", detail["tarif_base_ht"], "FC")
+print("Coefficient dynamique : x", detail["coefficient_total"])
+print("Montant HT :", detail["tarif_ht"], "FC")
+print("TVA (16%) :", detail["tva"], "FC")
+print("TOTAL TTC :", detail["tarif_ttc"], "FC")
