@@ -13,6 +13,15 @@ chaque franc.
 
 ---
 
+## Documentation
+
+- 📘 **[docs/MODE_D_EMPLOI.md](docs/MODE_D_EMPLOI.md)** — installation, lancement,
+  utilisation des pages et de l'API, réentraînement, déploiement, dépannage.
+- 📗 **[docs/EXPLICATIONS.md](docs/EXPLICATIONS.md)** — audit, corrections,
+  architecture et logique de tarification en détail.
+
+---
+
 ## Fonctionnalités
 
 - Prédiction de tarif via API REST (`POST /predict`) avec ventilation
