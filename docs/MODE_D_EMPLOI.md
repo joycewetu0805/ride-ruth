@@ -74,7 +74,14 @@ Ouvrez **http://127.0.0.1:5000**.
 ## 4. Utiliser les pages
 
 ### Page « Prédiction »
-Renseignez les champs puis cliquez sur **Calculer le tarif** :
+
+**Astuce — contexte automatique.** Cliquez sur **« 📍 Remplir le contexte
+automatiquement »** : l'heure, le jour, la météo (temps réel) et le jour férié
+sont récupérés et renseignés pour vous. Vous n'avez plus qu'à saisir les
+caractéristiques de la course (distance, carburant…). Si l'API météo est
+injoignable, la météo retombe sur « normal ».
+
+Sinon, renseignez les champs manuellement puis cliquez sur **Calculer le tarif** :
 
 - **Heure** (0–23), **Jour** (1 = lundi … 7 = dimanche)
 - **Trafic** et **Demande** (échelle 1–10)
@@ -109,6 +116,7 @@ Se met à jour automatiquement (toutes les 5 s) :
 | Méthode | Route         | Description                            |
 |---------|---------------|----------------------------------------|
 | GET     | `/health`     | État de l'API                          |
+| GET     | `/context`    | Contexte auto (heure, jour, météo, jour férié RDC) |
 | POST    | `/predict`    | Prédire un tarif (ventilation HT/TVA/TTC) |
 | GET     | `/history`    | 50 dernières prédictions               |
 | GET     | `/stats`      | KPIs globaux                           |
