@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Prédiction</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="main-header">
+<div class="header-container" style="flex-direction:column;align-items:flex-start;gap:8px;">
+<h1>Calcul Tarif Dynamique</h1>
+<div class="nav">
+<a href="{{ url_for('home') }}">Accueil</a>
+<a href="{{ url_for('dashboard_view') }}">Dashboard</a>
+</div>
+</div>
+</header>
+
+<div class="dashboard-container">
+
+<div class="card" style="max-width:520px;margin:0 auto;">
+
+<label>Heure (0-23)</label>
+<input type="number" id="heure" min="0" max="23" value="17">
+
+<label>Jour de la semaine (1=lundi ... 7=dimanche)</label>
+<input type="number" id="jour" min="1" max="7" value="1">
+
+<label>Trafic (1-10)</label>
+<input type="number" id="trafic" min="1" max="10" value="6">
+
+<label>Demande (1-10)</label>
+<input type="number" id="demande" min="1" max="10" value="6">
+
+<label>Distance (km)</label>
+<input type="number" id="distance" step="0.1" value="6">
+
+<label>Carburant estimé (L)</label>
+<input type="number" id="carburant" step="0.1" value="0.8">
+
+<label>Prix carburant (FC/L)</label>
+<input type="number" id="prix_carburant" value="3000">
+
+<label>Vitesse moyenne (km/h)</label>
+<input type="number" id="vitesse" value="30">
+
+<label>Météo</label>
+<select id="meteo">
+<option value="normal">Normal</option>
+<option value="chaud">Chaud</option>
+<option value="pluie">Pluie</option>
+</select>
+
+<label>Événement particulier</label>
+<select id="evenement">
+<option value="0">Aucun</option>
+<option value="1">Jour férié / célébration</option>
+</select>
+
+<button onclick="predictTarif()">Calculer le tarif</button>
+
+<div id="resultat" class="result"></div>
+
+</div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+
+</html>

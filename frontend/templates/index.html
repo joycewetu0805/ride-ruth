@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Transport IA RDC</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="main-header">
+<div class="header-container" style="flex-direction:column;align-items:flex-start;gap:8px;">
+
+<h1>
+TRANSPORT IA RDC
+</h1>
+
+<p>
+Système Intelligent de Tarification Dynamique — Kinshasa
+</p>
+
+<div class="nav">
+
+<a href="{{ url_for('predict_view') }}">Prédiction</a>
+
+<a href="{{ url_for('dashboard_view') }}">Dashboard</a>
+
+</div>
+
+</div>
+</header>
+
+<div class="dashboard-container">
+
+<div class="card">
+
+<h2>
+Présentation du Projet
+</h2>
+
+<p>
+
+Ce système utilise l'Intelligence Artificielle
+(Random Forest) pour estimer un tarif de base, puis applique
+une tarification dynamique tenant compte des réalités de Kinshasa :
+
+</p>
+
+<ul style="margin:12px 0 0 20px;line-height:2;">
+
+<li>Distance à parcourir</li>
+
+<li>Consommation et prix du carburant</li>
+
+<li>Trafic et demande</li>
+
+<li>Heures de pointe (matin / soir)</li>
+
+<li>Conditions météorologiques</li>
+
+<li>Événements particuliers</li>
+
+<li>TVA congolaise (16 %) appliquée de façon transparente</li>
+
+</ul>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
