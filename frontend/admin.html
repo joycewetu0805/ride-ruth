@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    
+    <link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-container">
+            <h1>Dashboard Administrateur</h1>
+            <p>
+
+Pilotage intelligent des transports
+avec Intelligence Artificielle
+
+</p>
+            <div class="status-badge">Kinshasa Live</div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <section class="overview-grid">
+            <div class="card stat-card">
+                <h2>Statistiques globales</h2>
+                <div id="stats" class="stats-grid">
+                    <p class="loading">Chargement des données...</p>
+                </div>
+            </div>
+
+            <div class="card gps-card">
+                <h2>Position GPS</h2>
+                <div class="gps-box">
+                    <span class="pulse-icon"></span>
+                    <p id="gps">Chargement...</p>
+                </div>
+            </div>
+            <div class="card">
+    <h2>Serveur</h2>
+
+    <p id="serverStatus">
+
+        Vérification...
+
+    </p>
+
+</div>
+        </section>
+
+        <section class="visuals-grid">
+            <div class="card map-card">
+                <h2>Carte de Kinshasa</h2>
+                <div id="map"></div>
+            </div>
+
+            <div class="card chart-card">
+                <h2>Évolution des Revenus</h2>
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="data-section">
+            <div class="card table-card">
+                <h2>Historique des Prédictions</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                           
+                         <tr>
+
+                        <th>ID</th> 
+                        <th>Heure</th>
+                        <th>Trafic</th>
+
+<th>Demande</th>
+
+<th>Distance</th>
+
+<th>Tarif</th>
+
+<th>Date</th>
+
+</tr>
+
+</thead>
+                        <tbody id="historyTable">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+src="{{ url_for('static', filename='js/app.js') }}">
+</script>
+</body>
+<footer
+style="
+text-align:center;
+margin-top:30px;
+padding:20px;
+color:#666;
+">
+
+Ride Rate IA © 2026
+
+</footer>
+</html>

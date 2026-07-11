@@ -1,0 +1,257 @@
+/* --- VARIABLES DE DESIGN (Thème Moderne & Professionnel) --- */
+:root {
+    --bg-main: #f8fafc;        /* Fond de page gris ultra-clair */
+    --bg-card: #ffffff;        /* Fond des blocs (Blanc pur) */
+    --text-main: #0f172a;      /* Texte principal (Ardoise foncé) */
+    --text-muted: #64748b;     /* Texte secondaire (Gris bleu) */
+    --primary: #0d9488;        /* Teinte principale (Teal / Turquoise sombre) */
+    --primary-hover: #0f766e;  /* Couleur au survol des boutons */
+    --primary-light: #ccfbf1;  /* Fond léger pour les badges */
+    --border-color: #e2e8f0;   /* Bordures discrètes */
+    --radius: 12px;            /* Arrondi moderne des angles */
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+}
+
+/* --- RESET & BASICS --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', Arial, sans-serif; /* Priorité à Inter si disponible, sinon Arial */
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-bottom: 40px;
+}
+
+/* --- LE HEADER (STYLE DASHBOARD PRO) --- */
+.main-header {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.main-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.status-badge {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* --- CONTENEUR ET DISPOSITION (LAYOUT) --- */
+.dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* --- LES CARTES (CARDS) --- */
+.card {
+    background-color: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+}
+
+.card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 1.25rem;
+}
+
+/* --- STRUCTURE EN GRILLE (RESPONSIVE) --- */
+.overview-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+}
+
+.visuals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+/* Version Mobile / Écrans moyens (on empile proprement si l'écran est petit) */
+@media (max-width: 992px) {
+    .overview-grid, .visuals-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- COMPOSANTS DU FORMULAIRE ET DES ENTRÉES --- */
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+button {
+    background-color: var(--primary);
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.2s ease;
+}
+
+button:hover {
+    background-color: var(--primary-hover);
+}
+
+/* --- ZONE D'AFFICHAGE DU RÉSULTAT (PRIX CALCULÉ) --- */
+.result {
+    font-size: 26px;
+    font-weight: 700;
+    color: #10b981; /* Un beau vert émeraude */
+    text-align: center;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #ecfdf5;
+    border-radius: 6px;
+}
+
+/* --- BLOC GPS AVEC EFFET PULSATION --- */
+.gps-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-main);
+    padding: 1.2rem;
+    border-radius: 8px;
+}
+
+#gps {
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.pulse-icon {
+    width: 10px;
+    height: 10px;
+    background-color: var(--primary);
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.7);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    to { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
+}
+
+/* --- ELEMENTS DE NAVIGATION --- */
+.nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.nav a {
+    text-decoration: none;
+    padding: 10px 18px;
+    background-color: var(--bg-main);
+    color: var(--text-muted);
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.nav a:hover {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* --- DESIGN DU TABLEAU --- */
+.table-responsive {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+table th, table td {
+    padding: 1rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+table th {
+    background-color: var(--bg-main);
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.8rem;
+}
+
+table td {
+    color: var(--text-main);
+}
+
+tr:hover td {
+    background-color: rgba(13, 148, 136, 0.02); /* Effet de survol très léger sur les lignes */
+}
+
+/* --- CARTE & GRAPHIQUE --- */
+#map {
+    height: 380px; /* Légèrement réduit pour être plus équilibré avec le graphique */
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    z-index: 1; 
+}
+
+.chart-container {
+    position: relative;
+    height: 380px;
+    width: 100%;
+}

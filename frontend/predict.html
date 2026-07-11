@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Prédiction</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header>
+
+<h1>
+Calcul Tarif Dynamique
+</h1>
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<label>Heure</label>
+<input type="number" id="heure">
+
+<label>Jour</label>
+<input type="number" id="jour">
+
+<label>Trafic</label>
+<input type="number" id="trafic">
+
+<label>Demande</label>
+<input type="number" id="demande">
+
+<label>Distance (km)</label>
+<input type="number" id="distance">
+
+<label>Carburant (L)</label>
+<input type="number" id="carburant">
+
+<label>Vitesse moyenne</label>
+<input type="number" id="vitesse">
+
+<label>Météo</label>
+
+<select id="meteo">
+
+<option value="normal">
+Normal
+</option>
+
+<option value="chaud">
+Chaud
+</option>
+
+<option value="pluie">
+Pluie
+</option>
+
+</select>
+
+<button onclick="predictTarif()">
+
+Calculer
+
+</button>
+
+<div
+id="resultat"
+class="result">
+</div>
+
+</div>
+
+</div>
+
+
+<script
+src="{{ url_for('static', filename='js/app.js') }}">
+</script>
+
+</body>
+
+</html>
